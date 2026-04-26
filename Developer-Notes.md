@@ -1,5 +1,5 @@
 # ----------------------------------------------------------------------
-# SASMOL: Retained Code Rules (Pruned from SASSIE)
+# SASMOL: Retained Code Rules
 # ----------------------------------------------------------------------
 
 0. Indentation
