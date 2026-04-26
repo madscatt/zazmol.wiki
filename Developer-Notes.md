@@ -1,48 +1,41 @@
-Here’s the revised GitHub issue comment with your actual usage baked in:
+Testing and Validation Workflow
 
----
+This project uses a local, build-tree-based test runner as the authoritative validation mechanism:
 
-We discussed adding CI (e.g. GitHub Actions) to automatically run tests on push, but given the current size and workflow of the project, we are choosing not to introduce external CI at this time.
+    python development_tools/test_runner.py
 
-We already have a dedicated, build-aware test harness with a single canonical entry point:
+This command rebuilds the project and runs the full Python test suite against the build output. It is the standard and required method for validating changes.
 
-```bash
-python development_tools/test_runner.py
-```
+Common usage:
 
-This runner:
+    # Standard full test run (required before commit/push)
+    python development_tools/test_runner.py
 
-* Rebuilds the project (`setup.py build`) by default
-* Tests against the build tree (`build/lib.*`)
-* Supports targeted test suites via `--suite`
-* Allows reuse of an existing build via `--no-build`
-* Supports large and huge dataset testing via environment variables
+    # Run with large and huge test datasets
+    SASMOL_LARGETEST=y SASMOL_HUGETEST=y \
+    python development_tools/test_runner.py
 
-Typical usage:
+    # Run a specific test suite
+    python development_tools/test_runner.py --suite calculate
 
-```bash
-# Standard full test run (required before commit/push)
-python development_tools/test_runner.py
+Testing Policy
 
-# Run with large and huge test datasets
-SASMOL_LARGETEST=y SASMOL_HUGETEST=y \
-python development_tools/test_runner.py
+Before committing or pushing code, developers must:
 
-# Run a specific test suite
-python development_tools/test_runner.py --suite calculate
+- Run the full test suite and confirm all tests pass
+- Run large/huge test modes when modifying I/O, large data handling, or performance-sensitive code
+- Avoid changing numerical behavior unless explicitly intended and reviewed
 
-# List available suites
-python development_tools/test_runner.py --list
-```
+Design Rationale
 
-The main concern with CI systems is long-term maintenance and workflow friction. External tooling (e.g. GitHub Actions) tends to drift over time (Python versions, runners, configs), and if not used regularly can become a barrier to working on the code.
+We intentionally avoid external continuous integration (CI) systems such as GitHub Actions. While useful in large or highly distributed projects, these systems introduce maintenance overhead and can become a barrier when configurations drift or tools change over time.
 
-For this project—a small, expert-driven scientific codebase with historically validated numerical behavior—this cost outweighs the benefit.
+This project prioritizes:
+- Simplicity and long-term maintainability
+- Deterministic, local validation
+- Minimal external dependencies
+- Preservation of historically validated numerical behavior
 
-Instead, we are adopting a lightweight, developer-enforced testing policy:
+The local test runner is therefore the single authoritative validation tool.
 
-* All tests must pass locally before committing or pushing
-* Large/huge test modes should be run when modifying I/O or performance-sensitive code
-* Numerical behavior must not change unless explicitly intended and reviewed
-
-We may revisit CI in the future if the contributor base grows or if cross-platform validation becomes necessary, but for now the local test runner remains the authoritative mechanism.
+CI may be introduced in the future if the project grows to require multi-developer coordination or cross-platform validation, but it is not part of the current workflow.
